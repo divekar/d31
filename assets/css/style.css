@@ -172,3 +172,81 @@ input[type="text"] {
 .lsb { font-weight: 700; color: var(--le-text); background: var(--le-cell); }
 
 footer { text-align: center; font-size: 0.875rem; color: var(--muted); margin-top: 2rem; }
+
+/* Top Navigation & Post Index Dropdown */
+.top-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+}
+
+.nav-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.nav-link:hover {
+  text-decoration: underline;
+}
+
+.nav-dropdown {
+  position: relative;
+}
+
+.nav-dropdown summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-dropdown summary::after {
+  content: " ▾";
+  font-size: 0.8em;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 1.85rem;
+  left: 0;
+  z-index: 20;
+  min-width: 280px;
+  max-height: 320px;
+  overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem;
+  list-style: none;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+}
+
+.dropdown-menu li {
+  margin-bottom: 0.25rem;
+}
+
+.dropdown-menu li:last-child {
+  margin-bottom: 0;
+}
+
+.dropdown-menu a {
+  display: block;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.dropdown-menu a:hover {
+  background: var(--th-bg);
+  color: var(--accent);
+}
+
+.dropdown-date {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
