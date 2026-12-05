@@ -4,4 +4,7 @@ url: "https://d31.dev" # Replace with your actual custom domain, Optional: e.g. 
 baseurl: "" # MUST be empty for a custom domain, Leave empty for user/org sites (username.github.io), or "/repo-name" for project sites
 
 markdown: kramdown
+kramdown:
+  input: GFM
+  parse_block_html: true
 permalink: /:year/:month/:day/:title/
