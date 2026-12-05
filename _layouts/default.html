@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% if page.title %}{{ page.title }} — {% endif %}{{ site.title }}</title>
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}" />
+  <script>
+    // Apply saved theme immediately before page renders to avoid white flash
+    (function () {
+      const saved = localStorage.getItem("theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+    })();
+  </script>
 </head>
 <body>
   <div class="container">
@@ -12,8 +20,26 @@
       <div>
         <a class="site-title" href="{{ '/' | relative_url }}">{{ site.title }}</a>
         <p class="subtitle">{{ site.description }}</p>
+
+        <nav class="top-nav" aria-label="Primary Navigation">
+          <a href="{{ '/' | relative_url }}" class="nav-link">Home</a>
+          <details class="nav-dropdown">
+            <summary class="nav-link">All Posts ({{ site.posts.size }})</summary>
+            <ul class="dropdown-menu">
+              {% for post in site.posts %}
+                <li>
+                  <a href="{{ post.url | relative_url }}">
+                    <span class="dropdown-date">{{ post.date | date: "%Y-%m-%d" }}</span>
+                    {{ post.title }}
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </details>
+        </nav>
       </div>
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
         <span id="themeIcon">🌙</span>
         <span id="themeLabel">Dark</span>
       </button>
@@ -24,10 +50,34 @@
     </main>
 
     <footer>
-      Built with Jekyll &amp; GitHub Pages.
+      <a href="{{ '/' | relative_url }}">Home</a> &bull; Built with Jekyll &amp; GitHub Pages.
     </footer>
   </div>
 
-  <script src="{{ '/assets/js/theme.js' | relative_url }}"></script>
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function syncButton(theme) {
+        if (!themeIcon || !themeLabel) return;
+        themeIcon.textContent = theme === "dark" ? "☀️" : "🌙";
+        themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+      }
+
+      const currentTheme = document.documentElement.getAttribute("data-theme") || "light";
+      syncButton(currentTheme);
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", function () {
+          const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", next);
+          localStorage.setItem("theme", next);
+          syncButton(next);
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
