@@ -1,0 +1,7 @@
+title: Tech Notes
+description: Short guides and interactive explainers on computing concepts
+url: "" # Optional: e.g. "https://github.io"
+baseurl: "" # Leave empty for user/org sites (username.github.io), or "/repo-name" for project sites
+
+markdown: kramdown
+permalink: /:year/:month/:day/:title/
