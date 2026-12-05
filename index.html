@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Endianness — Byte Order in Computing</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --text-body: #334155;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --input-border: #cbd5e1;
+      --th-bg: #f1f5f9;
+      --accent: #2563eb;
+      --be-bg: #dbeafe;
+      --be-cell: #eff6ff;
+      --be-text: #1e40af;
+      --le-bg: #dcfce7;
+      --le-cell: #f0fdf4;
+      --le-text: #166534;
+      --code-bg: #f1f5f9;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --text-body: #cbd5e1;
+      --muted: #94a3b8;
+      --border: #334155;
+      --input-border: #475569;
+      --th-bg: #0f172a;
+      --accent: #60a5fa;
+      --be-bg: #1e3a8a;
+      --be-cell: rgba(30, 58, 138, 0.45);
+      --be-text: #93c5fd;
+      --le-bg: #14532d;
+      --le-cell: rgba(20, 83, 45, 0.45);
+      --le-text: #86efac;
+      --code-bg: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: 2.25rem;
+      letter-spacing: -0.025em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.1rem;
+      margin-top: 0.25rem;
+    }
+
+    .theme-toggle {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+    }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    p {
+      margin-bottom: 1rem;
+      color: var(--text-body);
+    }
+
+    ul {
+      padding-left: 1.25rem;
+      color: var(--text-body);
+    }
+
+    li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--code-bg);
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .card-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    .badge-be {
+      background: var(--be-bg);
+      color: var(--be-text);
+    }
+
+    .badge-le {
+      background: var(--le-bg);
+      color: var(--le-text);
+    }
+
+    .demo-controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1rem;
+      padding: 0.45rem 0.75rem;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--input-border);
+      border-radius: 6px;
+      width: 140px;
+    }
+
+    .mem-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      margin-top: 0.5rem;
+      text-align: center;
+    }
+
+    .mem-table th,
+    .mem-table td {
+      border: 1px solid var(--border);
+      padding: 0.6rem;
+    }
+
+    .mem-table th {
+      background: var(--th-bg);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .msb {
+      font-weight: 700;
+      color: var(--be-text);
+      background: var(--be-cell);
+    }
+
+    .lsb {
+      font-weight: 700;
+      color: var(--le-text);
+      background: var(--le-cell);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Endianness</h1>
+        <p class="subtitle">How computers order bytes in memory and across networks</p>
+      </div>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </header>
+
+    <section>
+      <h2>Overview</h2>
+      <p>
+        In computing, <strong>endianness</strong> is the order in which bytes within a multi-byte data word (such as a 32-bit or 64-bit integer) are stored in computer memory or transmitted over a communication medium.
+      </p>
+      <p>
+        Danny Cohen introduced the terms in 1980, borrowing them from Jonathan Swift's 1726 novel <em>Gulliver's Travels</em>, in which two factions feud over whether to crack a boiled egg from the big end or the little end.
+      </p>
+
+      <div class="grid">
+        <div class="card-box">
+          <span class="badge badge-be">Big-Endian (BE)</span>
+          <p>
+            Stores the <strong>most significant byte (MSB)</strong> at the lowest memory address. Mirrors how numbers are written left-to-right in English.
+          </p>
+          <ul>
+            <li>Standard for Internet protocols (<strong>Network Order</strong>)</li>
+            <li>Used by IBM z/Architecture &amp; legacy Motorola 68k</li>
+          </ul>
+        </div>
+
+        <div class="card-box">
+          <span class="badge badge-le">Little-Endian (LE)</span>
+          <p>
+            Stores the <strong>least significant byte (LSB)</strong> at the lowest memory address. Simplifies low-level arithmetic carry propagation.
+          </p>
+          <ul>
+            <li>Dominant in modern CPUs (<strong>x86, x86-64, ARM, RISC-V</strong>)</li>
+            <li>Used by FAT filesystems &amp; SMB protocol</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Interactive 32-Bit Memory Visualizer</h2>
+      <p>Enter an 8-digit hexadecimal value to see how its four bytes map to ascending memory addresses:</p>
+      <div class="demo-controls">
+        <label for="hexInput"><strong>32-bit Word: 0x</strong></label>
+        <input type="text" id="hexInput" value="0A0B0C0D" maxlength="8" aria-label="Hexadecimal value" />
+      </div>
+
+      <table class="mem-table">
+        <thead>
+          <tr>
+            <th>Ordering</th>
+            <th>Address +0</th>
+            <th>Address +1</th>
+            <th>Address +2</th>
+            <th>Address +3</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Big-Endian</strong></td>
+            <td id="be0" class="msb">0A</td>
+            <td id="be1">0B</td>
+            <td id="be2">0C</td>
+            <td id="be3" class="lsb">0D</td>
+          </tr>
+          <tr>
+            <td><strong>Little-Endian</strong></td>
+            <td id="le0" class="lsb">0D</td>
+            <td id="le1">0C</td>
+            <td id="le2">0B</td>
+            <td id="le3" class="msb">0A</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Key Concepts &amp; Variants</h2>
+      <ul>
+        <li><strong>Bi-endianness:</strong> Architectures like ARM, Power ISA, MIPS, and RISC-V can switch endianness via hardware or software settings.</li>
+        <li><strong>Middle-endian (Mixed-endian):</strong> Legacy systems like the PDP-11 stored 32-bit values as two little-endian 16-bit words arranged in big-endian order (<code>0B 0A 0D 0C</code>).</li>
+        <li><strong>Byte Swapping:</strong> Software converts between formats using functions like POSIX <code>htonl()</code> / <code>ntohl()</code> or C++23 <code>std::byteswap</code>, often backed by native CPU instructions (<code>BSWAP</code> on x86, <code>REV</code> on ARM).</li>
+        <li><strong>File Signatures:</strong> Formats like UTF-32 use a Byte Order Mark (<code>00 00 FE FF</code> vs. <code>FF FE 00 00</code>) and TIFF headers start with <code>MM</code> (Motorola/BE) or <code>II</code> (Intel/LE) to signal byte order.</li>
+      </ul>
+    </section>
+
+    <footer>
+      Summarized from Wikipedia: Endianness (CC BY-SA 4.0).
+    </footer>
+  </div>
+
+  <script>
+    // Dark Mode Toggle Logic
+    const toggleBtn = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("theme", theme);
+
+      if (theme === "dark") {
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "Light";
+      } else {
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "Dark";
+      }
+    }
+
+    const savedTheme = localStorage.getItem("theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
+
+    toggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    // Interactive Visualizer Logic
+    const input = document.getElementById("hexInput");
+
+    function updateTable() {
+      const cleaned = input.value.replace(/[^0-9a-fA-F]/g, "").toUpperCase();
+      const padded = cleaned.padStart(8, "0");
+      const bytes = [
+        padded.slice(0, 2),
+        padded.slice(2, 4),
+        padded.slice(4, 6),
+        padded.slice(6, 8)
+      ];
+
+      bytes.forEach((b, i) => {
+        document.getElementById(`be${i}`).textContent = b;
+        document.getElementById(`le${i}`).textContent = bytes[3 - i];
+      });
+    }
+
+    input.addEventListener("input", updateTable);
+  </script>
+</body>
+</html>
