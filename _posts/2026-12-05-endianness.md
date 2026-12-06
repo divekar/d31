@@ -3,277 +3,337 @@ layout: post
 title: "Endianness: Byte Order, Use Cases & Interactive Playground"
 date: 2026-12-05
 tags: [computer-architecture, networking, systems, interactive]
-summary: "A comprehensive guide to big-endian, little-endian, and middle-endian byte ordering, real-world engineering use cases, and an interactive 32-bit Hex/ASCII memory visualizer."
+summary: "How computers order multi-byte data in memory and networks, featuring real-world engineering scenarios and an interactive 32-bit Hex/ASCII memory visualizer."
 ---
 
 <style>
-.end-hero {
-  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #db2777 100%) !important;
-  color: #ffffff !important;
-  padding: 1.75rem !important;
-  border-radius: 12px !important;
-  margin: 1rem 0 1.75rem 0 !important;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25) !important;
+.end-intro {
+  border-left: 3px solid #2563eb;
+  padding: 0.25rem 0 0.25rem 1.15rem;
+  margin: 1.25rem 0 2rem 0;
+  color: var(--text-body, #334155);
 }
-.end-hero h2 {
-  margin: 0 0 0.5rem 0 !important;
-  color: #ffffff !important;
-  font-size: 1.5rem !important;
-  border: none !important;
-}
-.end-hero p {
-  margin: 0 !important;
-  color: #f8fafc !important;
-  font-size: 1rem !important;
+.end-intro p {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.65;
 }
 .end-grid {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important;
-  gap: 1rem !important;
-  margin: 1.25rem 0 1.75rem 0 !important;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0 2rem 0;
 }
 .end-card {
-  border-radius: 10px !important;
-  padding: 1.15rem !important;
-  border: 1px solid #cbd5e1 !important;
-  background-color: rgba(148, 163, 184, 0.06) !important;
+  border-radius: 8px;
+  padding: 1.15rem;
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--card, #ffffff);
 }
-.end-card.be {
-  border-top: 5px solid #3b82f6 !important;
-  background: linear-gradient(180deg, rgba(59, 130, 246, 0.12), rgba(59, 130, 246, 0.02)) !important;
+.end-card h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.05rem;
 }
-.end-card.le {
-  border-top: 5px solid #10b981 !important;
-  background: linear-gradient(180deg, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.02)) !important;
+.end-card p {
+  font-size: 0.94rem;
+  margin-bottom: 0.75rem;
 }
-.end-card.me {
-  border-top: 5px solid #f59e0b !important;
-  background: linear-gradient(180deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.02)) !important;
+.end-card ul {
+  font-size: 0.9rem;
+  margin-bottom: 0;
+  padding-left: 1.15rem;
 }
-.pill {
-  display: inline-block !important;
-  font-size: 0.72rem !important;
-  font-weight: 800 !important;
-  letter-spacing: 0.04em !important;
-  padding: 0.25rem 0.65rem !important;
-  border-radius: 999px !important;
-  text-transform: uppercase !important;
-  margin-bottom: 0.6rem !important;
+.tag-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 0.45rem;
+  vertical-align: middle;
 }
-.pill-be { background: #dbeafe !important; color: #1d4ed8 !important; }
-.pill-le { background: #d1fae5 !important; color: #047857 !important; }
-.pill-me { background: #fef3c7 !important; color: #b45309 !important; }
+.dot-be { background: #2563eb; }
+.dot-le { background: #059669; }
+.dot-me { background: #d97706; }
+
+/* Minimalist Interactive Playground */
 .playground {
-  border: 2px solid #6366f1 !important;
-  border-radius: 12px !important;
-  padding: 1.35rem !important;
-  margin: 1.5rem 0 !important;
-  background: rgba(99, 102, 241, 0.04) !important;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 10px;
+  padding: 1.35rem;
+  margin: 1.5rem 0 2rem 0;
+  background: var(--card, #ffffff);
 }
 .pg-toolbar {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 0.55rem !important;
-  align-items: center !important;
-  margin-bottom: 1.1rem !important;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border, #e2e8f0);
 }
 .pg-input {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
-  font-size: 1rem !important;
-  font-weight: 700 !important;
-  padding: 0.45rem 0.75rem !important;
-  border-radius: 8px !important;
-  border: 2px solid #6366f1 !important;
-  background: #ffffff !important;
-  color: #0f172a !important;
-  width: 145px !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 0.4rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--input-border, #cbd5e1);
+  background: var(--bg, #f8fafc);
+  color: var(--text, #0f172a);
+  width: 135px;
 }
-[data-theme="dark"] .pg-input {
-  background: #0f172a !important;
-  color: #f8fafc !important;
+.pg-input:focus {
+  outline: none;
+  border-color: #2563eb;
 }
 .pg-btn {
-  padding: 0.45rem 0.75rem !important;
-  border-radius: 8px !important;
-  border: 1px solid #94a3b8 !important;
-  background: #f1f5f9 !important;
-  color: #0f172a !important;
-  font-size: 0.82rem !important;
-  font-weight: 600 !important;
-  cursor: pointer !important;
-}
-[data-theme="dark"] .pg-btn {
-  background: #1e293b !important;
-  color: #f8fafc !important;
-  border-color: #475569 !important;
+  padding: 0.4rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid var(--border, #cbd5e1);
+  background: transparent;
+  color: var(--text-body, #334155);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 .pg-btn:hover {
-  border-color: #6366f1 !important;
-  background: #6366f1 !important;
-  color: #ffffff !important;
+  border-color: #2563eb;
+  color: #2563eb;
+}
+.pg-btn-accent {
+  border-color: #2563eb;
+  color: #2563eb;
+  font-weight: 600;
 }
 .byte-row {
-  display: grid !important;
-  grid-template-columns: 140px repeat(4, 1fr) !important;
-  gap: 0.45rem !important;
-  align-items: center !important;
-  margin-bottom: 0.55rem !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  display: grid;
+  grid-template-columns: 140px repeat(4, 1fr);
+  gap: 0.45rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+.byte-row:last-child {
+  margin-bottom: 0;
+}
+.byte-header {
+  font-size: 0.78rem;
+  color: var(--muted, #64748b);
+  text-align: center;
+  padding-bottom: 0.25rem;
 }
 .byte-label {
-  font-size: 0.85rem !important;
-  font-weight: 700 !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text, #0f172a);
 }
 .byte-cell {
-  text-align: center !important;
-  padding: 0.55rem 0.25rem !important;
-  border-radius: 8px !important;
-  font-weight: 700 !important;
-  font-size: 0.95rem !important;
-  border: 1px solid #cbd5e1 !important;
+  text-align: center;
+  padding: 0.5rem 0.25rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--bg, #f8fafc);
+  color: var(--text, #0f172a);
 }
 .byte-cell small {
-  display: block !important;
-  font-size: 0.72rem !important;
-  opacity: 0.85 !important;
-  font-weight: 600 !important;
+  display: block;
+  font-size: 0.7rem;
+  color: var(--muted, #64748b);
+  font-weight: 500;
+  margin-top: 0.1rem;
 }
-.c-msb { background: rgba(59, 130, 246, 0.22) !important; border-color: #3b82f6 !important; color: #1d4ed8 !important; }
-.c-mid1 { background: rgba(139, 92, 246, 0.20) !important; border-color: #8b5cf6 !important; color: #6d28d9 !important; }
-.c-mid2 { background: rgba(236, 72, 153, 0.20) !important; border-color: #ec4899 !important; color: #be185d !important; }
-.c-lsb { background: rgba(16, 185, 129, 0.22) !important; border-color: #10b981 !important; color: #047857 !important; }
-[data-theme="dark"] .c-msb { color: #93c5fd !important; }
-[data-theme="dark"] .c-mid1 { color: #c4b5fd !important; }
-[data-theme="dark"] .c-mid2 { color: #f9a8d4 !important; }
-[data-theme="dark"] .c-lsb { color: #6ee7b7 !important; }
+/* Selective color callouts strictly for MSB and LSB */
+.cell-msb {
+  background: rgba(37, 99, 235, 0.10);
+  border-color: rgba(37, 99, 235, 0.45);
+  color: #1d4ed8;
+}
+.cell-msb small {
+  color: #2563eb;
+}
+.cell-lsb {
+  background: rgba(5, 150, 105, 0.10);
+  border-color: rgba(5, 150, 105, 0.45);
+  color: #047857;
+}
+.cell-lsb small {
+  color: #059669;
+}
+[data-theme="dark"] .cell-msb {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(96, 165, 250, 0.5);
+  color: #93c5fd;
+}
+[data-theme="dark"] .cell-msb small {
+  color: #93c5fd;
+}
+[data-theme="dark"] .cell-lsb {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #6ee7b7;
+}
+[data-theme="dark"] .cell-lsb small {
+  color: #6ee7b7;
+}
+.legend {
+  display: flex;
+  gap: 1.25rem;
+  font-size: 0.8rem;
+  color: var(--muted, #64748b);
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border, #e2e8f0);
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
 .scenario-list {
-  display: grid !important;
-  gap: 0.85rem !important;
-  margin: 1.25rem 0 1.75rem 0 !important;
+  display: grid;
+  gap: 1rem;
+  margin: 1.25rem 0 2rem 0;
 }
 .scenario-item {
-  padding: 1rem 1.15rem !important;
-  border-left: 4px solid #8b5cf6 !important;
-  background: rgba(139, 92, 246, 0.08) !important;
-  border-radius: 0 8px 8px 0 !important;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 8px;
+  background: var(--card, #ffffff);
 }
-.scenario-item.net { border-left-color: #3b82f6 !important; background: rgba(59, 130, 246, 0.08) !important; }
-.scenario-item.file { border-left-color: #10b981 !important; background: rgba(16, 185, 129, 0.08) !important; }
-.scenario-item.dbg { border-left-color: #f59e0b !important; background: rgba(245, 158, 11, 0.08) !important; }
-.scenario-item.hw { border-left-color: #ec4899 !important; background: rgba(236, 72, 153, 0.08) !important; }
+.scenario-item h3 {
+  margin: 0 0 0.4rem 0;
+  font-size: 1rem;
+}
+.scenario-item p {
+  margin: 0;
+  font-size: 0.94rem;
+}
 @media (max-width: 600px) {
-  .byte-row { grid-template-columns: 1fr repeat(4, 1fr) !important; font-size: 0.8rem !important; }
+  .byte-row { grid-template-columns: 1fr repeat(4, 1fr); font-size: 0.8rem; }
 }
 </style>
 
-<div class="end-hero">
-<h2>Overview &amp; Literary Origin</h2>
-<p>In computing, <strong>endianness</strong> is the order in which bytes within a multi-byte data word (such as a 32-bit or 64-bit integer) are stored in computer memory or transmitted over a communication medium. Danny Cohen introduced the terms in 1980, borrowing them from Jonathan Swift's 1726 satirical novel <em>Gulliver's Travels</em>, where two factions in Lilliput feud over whether to crack a boiled egg from the big end or the little end.</p>
+<div class="end-intro">
+<p><strong>Endianness</strong> is the order in which bytes within a multi-byte data word (such as a 32-bit or 64-bit integer) are stored in computer memory or transmitted over a communication link. Coined by Danny Cohen in 1980, the terms come from Jonathan Swift's 1726 satire <em>Gulliver's Travels</em>, where two factions feud over whether to crack a boiled egg from the big end or the little end.</p>
 </div>
 
 ## The Three Byte Orderings
 
 <div class="end-grid">
-<div class="end-card be">
-<span class="pill pill-be">Big-Endian (BE)</span>
-<p>Stores the <strong>Most Significant Byte (MSB)</strong> at the lowest memory address and the least significant byte at the highest address, mirroring left-to-right number writing.</p>
+<div class="end-card">
+<h3><span class="tag-dot dot-be"></span>Big-Endian (BE)</h3>
+<p>Stores the <strong>Most Significant Byte (MSB)</strong> at the lowest memory address, matching standard left-to-right number writing.</p>
 <ul>
-<li><strong>Network Order:</strong> Standard for TCP/IP and Internet protocols</li>
-<li><strong>Hardware:</strong> IBM z/Architecture, System/360, Motorola 68k</li>
+<li><strong>Network Order:</strong> TCP/IP, IPv4/IPv6 headers</li>
+<li><strong>Hardware:</strong> IBM z/Architecture, Motorola 68k</li>
 </ul>
 </div>
 
-<div class="end-card le">
-<span class="pill pill-le">Little-Endian (LE)</span>
-<p>Stores the <strong>Least Significant Byte (LSB)</strong> at the lowest memory address, simplifying carry propagation during low-level addition and multiplication.</p>
+<div class="end-card">
+<h3><span class="tag-dot dot-le"></span>Little-Endian (LE)</h3>
+<p>Stores the <strong>Least Significant Byte (LSB)</strong> at the lowest address, simplifying multi-byte arithmetic carry propagation.</p>
 <ul>
-<li><strong>Modern CPUs:</strong> x86, x86-64, most ARM, base RISC-V</li>
-<li><strong>Storage &amp; Protocols:</strong> FAT filesystems, SMB, CANopen</li>
+<li><strong>Modern CPUs:</strong> x86, x86-64, ARM, RISC-V</li>
+<li><strong>Storage &amp; Buses:</strong> FAT, NTFS, SMB, CANopen</li>
 </ul>
 </div>
 
-<div class="end-card me">
-<span class="pill pill-me">Middle / Bi-Endian</span>
-<p><strong>Bi-endian</strong> processors switch byte order via hardware or software; <strong>middle-endian</strong> systems mix 16-bit and 32-bit byte orders.</p>
+<div class="end-card">
+<h3><span class="tag-dot dot-me"></span>Middle &amp; Bi-Endian</h3>
+<p><strong>Bi-endian</strong> chips switch modes via hardware or software; <strong>middle-endian</strong> systems mix 16-bit and 32-bit word orders.</p>
 <ul>
-<li><strong>Bi-Endian CPUs:</strong> ARM (BE-8/BE-32), Power ISA, SPARC V9, RISC-V</li>
-<li><strong>Middle-Endian:</strong> PDP-11 stores <code>0x0A0B0C0D</code> as <code>0B 0A 0D 0C</code></li>
+<li><strong>PDP-11:</strong> Swaps 16-bit halves (<code>0B 0A 0D 0C</code>)</li>
+<li><strong>Bi-Endian:</strong> ARM, Power ISA, MIPS, RISC-V</li>
 </ul>
 </div>
 </div>
 
 ## Interactive 32-Bit Memory & ASCII Playground
 
-Type an 8-digit hexadecimal value (or click a preset) to see how its four bytes map to ascending memory addresses `+0` through `+3` and how they appear as ASCII characters in a hex dump:
+Enter an 8-digit hexadecimal value or select a preset to see how bytes map to ascending memory addresses (`+0` to `+3`) and appear as ASCII characters in a hex dump:
 
 <div class="playground">
 <div class="pg-toolbar">
-<label for="hexWord"><strong>32-bit Word: 0x</strong></label>
+<label for="hexWord"><strong>0x</strong></label>
 <input type="text" id="hexWord" class="pg-input" value="4A4F484E" maxlength="8" aria-label="32-bit Hex Input" />
-<button type="button" class="pg-btn" data-hex="4A4F484E">Preset: "JOHN"</button>
-<button type="button" class="pg-btn" data-hex="0A0B0C0D">Preset: 0x0A0B0C0D</button>
-<button type="button" class="pg-btn" data-hex="0000FEFF">Preset: UTF-32 BOM</button>
-<button type="button" class="pg-btn" id="swapBtn">⇄ Byte Swap (htonl)</button>
+<button type="button" class="pg-btn" data-hex="4A4F484E">"JOHN" (ASCII)</button>
+<button type="button" class="pg-btn" data-hex="0A0B0C0D">0x0A0B0C0D</button>
+<button type="button" class="pg-btn" data-hex="0000FEFF">UTF-32 BOM</button>
+<button type="button" class="pg-btn pg-btn-accent" id="swapBtn">⇄ Byte Swap (htonl)</button>
 </div>
 
 <div class="byte-row">
-<div class="byte-label">Address Offset</div>
-<div class="byte-cell">Addr +0</div>
-<div class="byte-cell">Addr +1</div>
-<div class="byte-cell">Addr +2</div>
-<div class="byte-cell">Addr +3</div>
+<div></div>
+<div class="byte-header">Addr +0</div>
+<div class="byte-header">Addr +1</div>
+<div class="byte-header">Addr +2</div>
+<div class="byte-header">Addr +3</div>
 </div>
 
-<div class="byte-row" id="rowBE">
-<div class="byte-label" style="color:#2563eb;">Big-Endian</div>
-<div class="byte-cell c-msb" id="be-0">4A<small>'J'</small></div>
-<div class="byte-cell c-mid1" id="be-1">4F<small>'O'</small></div>
-<div class="byte-cell c-mid2" id="be-2">48<small>'H'</small></div>
-<div class="byte-cell c-lsb" id="be-3">4E<small>'N'</small></div>
+<div class="byte-row">
+<div class="byte-label">Big-Endian</div>
+<div class="byte-cell cell-msb" id="be-0">4A<small>'J'</small></div>
+<div class="byte-cell" id="be-1">4F<small>'O'</small></div>
+<div class="byte-cell" id="be-2">48<small>'H'</small></div>
+<div class="byte-cell cell-lsb" id="be-3">4E<small>'N'</small></div>
 </div>
 
-<div class="byte-row" id="rowLE">
-<div class="byte-label" style="color:#059669;">Little-Endian</div>
-<div class="byte-cell c-lsb" id="le-0">4E<small>'N'</small></div>
-<div class="byte-cell c-mid2" id="le-1">48<small>'H'</small></div>
-<div class="byte-cell c-mid1" id="le-2">4F<small>'O'</small></div>
-<div class="byte-cell c-msb" id="le-3">4A<small>'J'</small></div>
+<div class="byte-row">
+<div class="byte-label">Little-Endian</div>
+<div class="byte-cell cell-lsb" id="le-0">4E<small>'N'</small></div>
+<div class="byte-cell" id="le-1">48<small>'H'</small></div>
+<div class="byte-cell" id="le-2">4F<small>'O'</small></div>
+<div class="byte-cell cell-msb" id="le-3">4A<small>'J'</small></div>
 </div>
 
-<div class="byte-row" id="rowME">
-<div class="byte-label" style="color:#d97706;">PDP-11 (Middle)</div>
-<div class="byte-cell c-mid1" id="me-0">4F<small>'O'</small></div>
-<div class="byte-cell c-msb" id="me-1">4A<small>'J'</small></div>
-<div class="byte-cell c-lsb" id="me-2">4E<small>'N'</small></div>
-<div class="byte-cell c-mid2" id="me-3">48<small>'H'</small></div>
-</div>
+<div class="byte-row">
+<div class="byte-label">PDP-11 (Middle)</div>
+<div class="byte-cell" id="me-0">4F<small>'O'</small></div>
+<div class="byte-cell cell-msb" id="me-1">4A<small>'J'</small></div>
+<div class="byte-cell cell-lsb" id="me-2">4E<small>'N'</small></div>
+<div class="byte-cell" id="me-3">48<small>'H'</small></div>
 </div>
 
-## Key Concepts & Technical Details
-
-- **Calculation Order:** Little-endianness simplifies addition, subtraction, and multiplication because arithmetic starts at the least significant byte (address `+0`). Big-endianness simplifies lexicographical string comparison and division because comparison begins at the most significant byte.
-- **Byte Swapping Interfaces:** Software converts between host and network order using POSIX `htonl()` / `htons()` / `ntohl()` / `ntohs()`, BSD/Glibc `endian.h`, or C++23 `std::byteswap`. Modern CPUs execute these in a single instruction (`BSWAP` or `MOVBE` on x86, `REV` on ARM).
-- **Floating-Point & Adaptive Storage:** While IEEE 754 does not mandate a specific endianness, modern CPUs generally match floating-point byte order to integer byte order. Modern filesystems like **ZFS** use adaptive endianness to work seamlessly on both big-endian and little-endian hosts.
+<div class="legend">
+<span><i class="tag-dot dot-be"></i> Most Significant Byte (MSB)</span>
+<span><i class="tag-dot dot-le"></i> Least Significant Byte (LSB)</span>
+</div>
+</div>
 
 ## Real-World Use Cases & Scenarios
 
 <div class="scenario-list">
-<div class="scenario-item net">
-<strong>1. Network Packet Serialization (Network Byte Order):</strong> Internet protocols (TCP/IP, IPv4/IPv6, UDP) standardize on big-endian transmission over the wire. When a little-endian x86 or ARM device sends multi-byte headers or port numbers, it must byte-swap values before transmission—or risk misinterpreting port <code>80</code> (<code>0x0050</code>) as port <code>20480</code> (<code>0x5000</code>). Note that industrial protocols like SMB, CANopen, and Ethernet Powerlink intentionally use little-endian network order instead.
+<div class="scenario-item">
+<h3>1. Network Packet Serialization (Network Byte Order)</h3>
+<p>Internet protocols (RFC 1700) standardize on <strong>big-endian</strong> ("network byte order"). When a little-endian x86 machine sends a port number or IP header over TCP/IP, it must convert values using POSIX <code>htons()</code> / <code>htonl()</code>—which compile down to native instructions like x86 <code>BSWAP</code> or ARM <code>REV</code>. Conversely, industrial protocols like SMB, CANopen, and Ethernet Powerlink transmit data in <strong>little-endian</strong> order.</p>
 </div>
 
-<div class="scenario-item file">
-<strong>2. Cross-Platform Binary File Formats &amp; Magic Headers:</strong> Files saved on one CPU architecture can corrupt when read on another unless the format enforces a fixed endianness (like little-endian FAT filesystems and legacy binary <code>.xls</code> files) or embeds a header signature. For example, <strong>TIFF</strong> images begin with <code>II</code> (Intel/Little-Endian) or <code>MM</code> (Motorola/Big-Endian), and <strong>UTF-32</strong> text files use a Byte Order Mark (<code>FF FE 00 00</code> vs. <code>00 00 FE FF</code>) so parsers know whether to swap bytes.
+<div class="scenario-item">
+<h3>2. Cross-Platform Binary File Formats &amp; Magic Headers</h3>
+<p>Files shared across architectures either enforce a fixed byte order or embed a header flag. FAT filesystems and legacy Excel (<code>.xls</code>) files always use little-endian fields, whereas TIFF image files start with <code>II</code> (Intel/little-endian) or <code>MM</code> (Motorola/big-endian), and UTF-32 text files use a Byte Order Mark (<code>FF FE 00 00</code> vs. <code>00 00 FE FF</code>). Modern filesystems like ZFS support adaptive endianness to work natively on either host type.</p>
 </div>
 
-<div class="scenario-item dbg">
-<strong>3. Debugging Hex Dumps &amp; Packed ASCII (FourCC):</strong> When inspecting raw memory or network captures in a hex dump, packed 4-character identifiers (such as media codec FourCC codes or the ASCII string <code>"JOHN"</code>) read naturally left-to-right on big-endian systems (<code>J O H N</code>), appear reversed on little-endian RAM dumps (<code>N H O J</code>), and scramble into swapped 16-bit pairs on middle-endian PDP-11 systems (<code>O J N H</code>).
+<div class="scenario-item">
+<h3>3. Debugging Hex Dumps &amp; FourCC Identifiers</h3>
+<p>When viewing raw memory dumps sequentially from left to right, packed 4-character tags (FourCC) like <code>"JOHN"</code> read naturally on big-endian systems (<code>J O H N</code>), appear reversed on little-endian RAM dumps (<code>N H O J</code>), and split into swapped 16-bit pairs on legacy PDP-11 middle-endian machines (<code>O J N H</code>).</p>
 </div>
 
-<div class="scenario-item hw">
-<strong>4. Hardware Registers, Memory-Mapped I/O &amp; Type Punning:</strong> In little-endian memory, a small integer such as <code>0x0000004A</code> is stored as <code>4A 00 00 00</code>. Embedded firmware and assembly routines can read that exact same base memory address as an 8-bit, 16-bit, 24-bit, or 32-bit value without adjusting pointer offsets. Mixed-endian peripherals (such as the TI BQ27421 battery gauge, which uses little-endian registers alongside big-endian RAM) also require careful per-region byte handling.
+<div class="scenario-item">
+<h3>4. Hardware Registers, Memory-Mapped I/O &amp; Type Punning</h3>
+<p>In little-endian memory, a small number like <code>0x0000004A</code> is stored as <code>4A 00 00 00</code>. Low-level C firmware and assembly optimizers can read that exact same base address as an 8-bit, 16-bit, 24-bit, or 32-bit integer without recalculating pointer offsets. Embedded systems also encounter mixed-endian peripherals—such as battery gauges that use little-endian registers alongside big-endian RAM.</p>
 </div>
 </div>
+
+## Technical Details & Byte Swapping
+
+- **Calculation Order:** Addition, subtraction, and multiplication propagate carries from the least significant digit upward, making them marginally simpler on little-endian hardware; lexicographical string comparisons and division start from the most significant digit, favoring big-endian layouts.
+- **Floating-Point Data:** While the IEEE 754 standard does not mandate endianness, modern processors store floating-point numbers using the same byte order as integers (though historical ARM VFP and VAX architectures used mixed-endian layouts).
+- **Language & Compiler Support:** Developers convert byte orders via BSD/Glibc <code>endian.h</code>, macOS <code>OSByteOrder.h</code>, C++23 <code>std::byteswap</code>, GCC/Clang <code>__builtin_bswap32</code>, or Fortran's <code>CONVERT='BIG_ENDIAN'</code> file specifier.
 
 ---
 
