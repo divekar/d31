@@ -45,17 +45,15 @@ description: "Byte order in computing: origin, examples, hardware, protocols, an
   .endian-demo button { font: inherit; font-size: .8rem; padding: .25rem .6rem; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
   .endian-demo button:hover { border-color: var(--be); }
   .legend { font-size: .8rem; margin-top: .8rem; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin: 1.2rem 0; }
-  .card { border: 1px solid var(--line); border-top: 4px solid var(--accent); background: var(--card); border-radius: 10px; padding: .9rem 1rem; }
-  .card h4 { margin: 0 0 .15rem; color: var(--accent); font-size: 1.05rem; }
-  .card .sub { color: var(--muted); font-size: .8rem; margin-bottom: .6rem; }
-  .card dl { margin: 0; }
-  .card dt { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-top: .6rem; }
-  .card dd { margin: .1rem 0 0; font-size: .9rem; }
-  .card code { font-size: .82rem; }
-  .card.be { --accent: var(--be); }
-  .card.le { --accent: var(--le); }
-  .card.ne { --accent: var(--mid); }
+  .attr { margin: 1.1rem 0 .35rem; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+  .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+  .c { border: 1px solid var(--line); border-top: 3px solid var(--accent); background: var(--card); border-radius: 8px; padding: .55rem .75rem; min-width: 0; overflow-wrap: anywhere; }
+  .c b { display: block; color: var(--accent); font-size: .8rem; margin-bottom: .15rem; }
+  .c span { display: block; font-size: .88rem; }
+  .c code { font-size: .8rem; }
+  .c.be { --accent: var(--be); }
+  .c.le { --accent: var(--le); }
+  .c.ne { --accent: var(--mid); }
 </style>
 
 # Endianness
@@ -83,42 +81,42 @@ The "end" in the name refers to the end of the number that sits at the lowest ad
 
 ### At a glance
 
-<div class="cards">
-<div class="card be">
-<h4>Big-endian (BE)</h4>
-<div class="sub">Big end first</div>
-<dl>
-<dt>Lowest address holds</dt><dd>Most significant byte</dd>
-<dt><code>0x0A0B0C0D</code> in memory</dt><dd><code>0A 0B 0C 0D</code></dd>
-<dt><code>JOHN</code> in a hex dump</dt><dd><code>J O H N</code> (reads naturally)</dd>
-<dt>Typical users</dt><dd>IBM z/Architecture, Motorola 68000, OpenRISC, <b>network order</b></dd>
-<dt>Strengths</dt><dd>Comparison, division and string ordering are marginally simpler</dd>
-<dt>Watch out</dt><dd><span class="warn">Needs swapping on little-endian hosts; <code>htonl</code> is a no-op here</span></dd>
-</dl>
+<div class="glance">
+<div class="attr">Lowest address holds</div>
+<div class="row3">
+<div class="c be"><b>BE</b><span>Most significant byte</span></div>
+<div class="c le"><b>LE</b><span>Least significant byte</span></div>
+<div class="c ne"><b>NE</b><span>Depends: words and bytes differ</span></div>
 </div>
-<div class="card le">
-<h4>Little-endian (LE)</h4>
-<div class="sub">Little end first</div>
-<dl>
-<dt>Lowest address holds</dt><dd>Least significant byte</dd>
-<dt><code>0x0A0B0C0D</code> in memory</dt><dd><code>0D 0C 0B 0A</code></dd>
-<dt><code>JOHN</code> in a hex dump</dt><dd><code>N H O J</code> (looks reversed)</dd>
-<dt>Typical users</dt><dd>x86 / x86-64, most ARM, base RISC-V, PDP-11, VAX; SMB, CANopen, FAT</dd>
-<dt>Strengths</dt><dd>Add, subtract and multiply (carry propagation) are marginally simpler; same address readable at 8/16/32 bits</dd>
-<dt>Watch out</dt><dd><span class="warn">Hex dumps look backwards; swap needed for network order</span></dd>
-</dl>
+<div class="attr"><code>0x0A0B0C0D</code> in memory</div>
+<div class="row3">
+<div class="c be"><b>BE</b><span><code>0A 0B 0C 0D</code></span></div>
+<div class="c le"><b>LE</b><span><code>0D 0C 0B 0A</code></span></div>
+<div class="c ne"><b>NE</b><span><code>0B 0A 0D 0C</code> (PDP)</span></div>
 </div>
-<div class="card ne">
-<h4>Middle / mixed (NE)</h4>
-<div class="sub">Neither pure BE nor LE</div>
-<dl>
-<dt>Lowest address holds</dt><dd>Depends: words and bytes follow different orders</dd>
-<dt><code>0x0A0B0C0D</code> in memory</dt><dd><code>0B 0A 0D 0C</code> (PDP-endian)</dd>
-<dt><code>JOHN</code> in a hex dump</dt><dd><code>O J N H</code> (PDP-11)</dd>
-<dt>Typical users</dt><dd>PDP-11 32-bit longs, some ARM doubles, VAX floating point, IA-32 segment descriptors</dd>
-<dt>Strengths</dt><dd>Mostly historical; arose from combining 16-bit words with a different word order</dd>
-<dt>Watch out</dt><dd><span class="warn">Rare and easy to misread; always check the platform manual</span></dd>
-</dl>
+<div class="attr"><code>JOHN</code> in a hex dump</div>
+<div class="row3">
+<div class="c be"><b>BE</b><span><code>J O H N</code> (natural)</span></div>
+<div class="c le"><b>LE</b><span><code>N H O J</code> (reversed)</span></div>
+<div class="c ne"><b>NE</b><span><code>O J N H</code> (PDP-11)</span></div>
+</div>
+<div class="attr">Typical users</div>
+<div class="row3">
+<div class="c be"><b>BE</b><span>IBM z/Architecture, 68000, OpenRISC, network order</span></div>
+<div class="c le"><b>LE</b><span>x86, most ARM, RISC-V, PDP-11, VAX</span></div>
+<div class="c ne"><b>NE</b><span>PDP-11 longs, VAX floats, some ARM doubles</span></div>
+</div>
+<div class="attr">Strengths</div>
+<div class="row3">
+<div class="c be"><b>BE</b><span>Comparison, division, string order</span></div>
+<div class="c le"><b>LE</b><span>Add, subtract, multiply; multi-width reads</span></div>
+<div class="c ne"><b>NE</b><span>Mostly historical</span></div>
+</div>
+<div class="attr">Watch out</div>
+<div class="row3">
+<div class="c be"><b>BE</b><span><span class="warn">Swap needed on LE hosts</span></span></div>
+<div class="c le"><b>LE</b><span><span class="warn">Hex dumps look backwards</span></span></div>
+<div class="c ne"><b>NE</b><span><span class="warn">Rare; check the manual</span></span></div>
 </div>
 </div>
 
