@@ -81,44 +81,29 @@ The "end" in the name refers to the end of the number that sits at the lowest ad
 
 ### At a glance
 
-<div class="glance">
-<div class="attr">Lowest address holds</div>
-<div class="row3">
-<div class="c be"><b>BE</b><span>Most significant byte</span></div>
-<div class="c le"><b>LE</b><span>Least significant byte</span></div>
-<div class="c ne"><b>NE</b><span>Depends: words and bytes differ</span></div>
-</div>
-<div class="attr"><code>0x0A0B0C0D</code> in memory</div>
-<div class="row3">
-<div class="c be"><b>BE</b><span><code>0A 0B 0C 0D</code></span></div>
-<div class="c le"><b>LE</b><span><code>0D 0C 0B 0A</code></span></div>
-<div class="c ne"><b>NE</b><span><code>0B 0A 0D 0C</code> (PDP)</span></div>
-</div>
-<div class="attr"><code>JOHN</code> in a hex dump</div>
-<div class="row3">
-<div class="c be"><b>BE</b><span><code>J O H N</code> (natural)</span></div>
-<div class="c le"><b>LE</b><span><code>N H O J</code> (reversed)</span></div>
-<div class="c ne"><b>NE</b><span><code>O J N H</code> (PDP-11)</span></div>
-</div>
-<div class="attr">Typical users</div>
-<div class="row3">
-<div class="c be"><b>BE</b><span>IBM z/Architecture, 68000, OpenRISC, network order</span></div>
-<div class="c le"><b>LE</b><span>x86, most ARM, RISC-V, PDP-11, VAX</span></div>
-<div class="c ne"><b>NE</b><span>PDP-11 longs, VAX floats, some ARM doubles</span></div>
-</div>
-<div class="attr">Strengths</div>
-<div class="row3">
-<div class="c be"><b>BE</b><span>Comparison, division, string order</span></div>
-<div class="c le"><b>LE</b><span>Add, subtract, multiply; multi-width reads</span></div>
-<div class="c ne"><b>NE</b><span>Mostly historical</span></div>
-</div>
-<div class="attr">Watch out</div>
-<div class="row3">
-<div class="c be"><b>BE</b><span><span class="warn">Swap needed on LE hosts</span></span></div>
-<div class="c le"><b>LE</b><span><span class="warn">Hex dumps look backwards</span></span></div>
-<div class="c ne"><b>NE</b><span><span class="warn">Rare; check the manual</span></span></div>
-</div>
-</div>
+<div id="glance"></div>
+<script>
+(function () {
+  var rows = [
+    ['Lowest address holds', ['Most significant byte', 'Least significant byte', 'Depends: words and bytes differ']],
+    ['<code>0x0A0B0C0D</code> in memory', ['<code>0A 0B 0C 0D</code>', '<code>0D 0C 0B 0A</code>', '<code>0B 0A 0D 0C</code> (PDP)']],
+    ['<code>JOHN</code> in a hex dump', ['<code>J O H N</code> (natural)', '<code>N H O J</code> (reversed)', '<code>O J N H</code> (PDP-11)']],
+    ['Typical users', ['IBM z/Architecture, 68000, OpenRISC, network order', 'x86, most ARM, RISC-V, PDP-11, VAX', 'PDP-11 longs, VAX floats, some ARM doubles']],
+    ['Strengths', ['Comparison, division, string order', 'Add, subtract, multiply; multi-width reads', 'Mostly historical']],
+    ['Watch out', ['<span class="warn">Swap needed on LE hosts</span>', '<span class="warn">Hex dumps look backwards</span>', '<span class="warn">Rare; check the manual</span>']]
+  ];
+  var names = [['be', 'BE'], ['le', 'LE'], ['ne', 'NE']];
+  var html = '';
+  rows.forEach(function (r) {
+    html += '<div class="attr">' + r[0] + '</div><div class="row3">';
+    r[1].forEach(function (v, i) {
+      html += '<div class="c ' + names[i][0] + '"><b>' + names[i][1] + '</b><span>' + v + '</span></div>';
+    });
+    html += '</div>';
+  });
+  document.getElementById('glance').innerHTML = html;
+})();
+</script>
 
 <span class="muted">Bi-endian CPUs (PowerPC, MIPS, SPARC V9, ARM v3+, RISC-V) can switch between BE and LE, so they are not a separate order.</span>
 
