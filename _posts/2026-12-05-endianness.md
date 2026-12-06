@@ -119,22 +119,23 @@ When early Unix was ported to an IBM Series/1 (big-endian), a program meant to p
 
 Enter any hex value up to 8 digits and see how it is laid out in memory.
 
-<div class="endian-demo" id="endian-demo">
-<label for="hexin">32-bit value (hex)</label>
-<input id="hexin" value="0A0B0C0D" maxlength="8" spellcheck="false" autocomplete="off">
-<button id="b1" type="button">0A0B0C0D</button>
-<button id="b2" type="button">4A000000</button>
-<button id="b3" type="button">4A4F484E (JOHN)</button>
-<div class="err" id="hexerr"></div>
-<div class="addr"><span>+0</span><span>+1</span><span>+2</span><span>+3</span></div>
-<div class="row"><span class="tag be">Big-endian</span><span id="r-be"></span></div>
-<div class="row"><span class="tag le">Little-endian</span><span id="r-le"></span></div>
-<div class="row"><span class="tag mid">PDP-endian</span><span id="r-mid"></span></div>
-<div class="row"><span class="tag muted">As ASCII</span><span id="asc" class="muted"></span></div>
-<div class="legend"><span class="warn">&#9632; most significant byte</span> &nbsp; <span class="mid">&#9632; middle bytes</span> &nbsp; <span class="ok">&#9632; least significant byte</span></div>
-</div>
+<div class="endian-demo" id="endian-demo"></div>
 <script>
 (function () {
+  var root = document.getElementById('endian-demo');
+  root.innerHTML =
+    '<label for="hexin">32-bit value (hex)</label>' +
+    '<input id="hexin" value="0A0B0C0D" maxlength="8" spellcheck="false" autocomplete="off"> ' +
+    '<button id="b1" type="button">0A0B0C0D</button> ' +
+    '<button id="b2" type="button">4A000000</button> ' +
+    '<button id="b3" type="button">4A4F484E (JOHN)</button>' +
+    '<div class="err" id="hexerr"></div>' +
+    '<div class="addr"><span>+0</span><span>+1</span><span>+2</span><span>+3</span></div>' +
+    '<div class="row"><span class="tag be">Big-endian</span><span id="r-be"></span></div>' +
+    '<div class="row"><span class="tag le">Little-endian</span><span id="r-le"></span></div>' +
+    '<div class="row"><span class="tag mid">PDP-endian</span><span id="r-mid"></span></div>' +
+    '<div class="row"><span class="tag muted">As ASCII</span><span id="asc" class="muted"></span></div>' +
+    '<div class="legend"><span class="warn">&#9632; most significant byte</span> &nbsp; <span class="mid">&#9632; middle bytes</span> &nbsp; <span class="ok">&#9632; least significant byte</span></div>';
   var inp = document.getElementById('hexin'), err = document.getElementById('hexerr');
   function cls(i) { return i === 0 ? 'msb-b' : (i === 3 ? 'lsb-b' : 'mid-b'); }
   function cells(order, bytes) {
@@ -145,15 +146,15 @@ Enter any hex value up to 8 digits and see how it is laid out in memory.
   function asciiOf(order, bytes) {
     return order.map(function (i) {
       var c = parseInt(bytes[i], 16);
-      return (c >= 32 && c < 127) ? String.fromCharCode(c) : '·';
+      return (c >= 32 && c < 127) ? String.fromCharCode(c) : '.';
     }).join(' ');
   }
   function render() {
     var v = inp.value.trim().toUpperCase();
-    if (!/^[0-9A-F]{1,8}$/.test(v)) { err.textContent = 'Enter 1–8 hex digits (0–9, A–F).'; return; }
+    if (!/^[0-9A-F]{1,8}$/.test(v)) { err.textContent = 'Enter 1-8 hex digits (0-9, A-F).'; return; }
     err.textContent = '';
     v = ('00000000' + v).slice(-8);
-    var b = [v.slice(0, 2), v.slice(2, 4), v.slice(4, 6), v.slice(6, 8)]; /* b[0] = MSB */
+    var b = [v.slice(0, 2), v.slice(2, 4), v.slice(4, 6), v.slice(6, 8)];
     document.getElementById('r-be').innerHTML = cells([0, 1, 2, 3], b);
     document.getElementById('r-le').innerHTML = cells([3, 2, 1, 0], b);
     document.getElementById('r-mid').innerHTML = cells([1, 0, 3, 2], b);
@@ -285,15 +286,14 @@ Bit order within a byte need not match byte order.
 ## 10. Cheat sheet
 
 <div class="note info">
-
-**Remember**
-
-1. <span class="be">Big-endian</span> = most significant byte at the **lowest** address = network order.
-2. <span class="le">Little-endian</span> = least significant byte at the **lowest** address = x86, most ARM, RISC-V.
-3. Convert at the **boundary** (file, socket, device), not in the middle of your logic.
-4. Prefer fixed, documented byte orders in formats and protocols, or include a marker (BOM, `II`/`MM`).
-5. Never assume `float` and `int` layouts match on exotic or embedded hardware.
-
+<b>Remember</b>
+<ol>
+<li><span class="be">Big-endian</span> = most significant byte at the <b>lowest</b> address = network order.</li>
+<li><span class="le">Little-endian</span> = least significant byte at the <b>lowest</b> address = x86, most ARM, RISC-V.</li>
+<li>Convert at the <b>boundary</b> (file, socket, device), not in the middle of your logic.</li>
+<li>Prefer fixed, documented byte orders in formats and protocols, or include a marker (BOM, <code>II</code>/<code>MM</code>).</li>
+<li>Never assume <code>float</code> and <code>int</code> layouts match on exotic or embedded hardware.</li>
+</ol>
 </div>
 
 ---
