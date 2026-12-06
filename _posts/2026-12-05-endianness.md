@@ -45,6 +45,17 @@ description: "Byte order in computing: origin, examples, hardware, protocols, an
   .endian-demo button { font: inherit; font-size: .8rem; padding: .25rem .6rem; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
   .endian-demo button:hover { border-color: var(--be); }
   .legend { font-size: .8rem; margin-top: .8rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin: 1.2rem 0; }
+  .card { border: 1px solid var(--line); border-top: 4px solid var(--accent); background: var(--card); border-radius: 10px; padding: .9rem 1rem; }
+  .card h4 { margin: 0 0 .15rem; color: var(--accent); font-size: 1.05rem; }
+  .card .sub { color: var(--muted); font-size: .8rem; margin-bottom: .6rem; }
+  .card dl { margin: 0; }
+  .card dt { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-top: .6rem; }
+  .card dd { margin: .1rem 0 0; font-size: .9rem; }
+  .card code { font-size: .82rem; }
+  .card.be { --accent: var(--be); }
+  .card.le { --accent: var(--le); }
+  .card.ne { --accent: var(--mid); }
 </style>
 
 # Endianness
@@ -69,6 +80,49 @@ The "end" in the name refers to the end of the number that sits at the lowest ad
 <div class="note info">
 <b>Good to know.</b> The initial choice for a new design is often arbitrary, but later revisions keep it for backward compatibility. Both orders remain in wide use today.
 </div>
+
+### At a glance
+
+<div class="cards">
+<div class="card be">
+<h4>Big-endian (BE)</h4>
+<div class="sub">Big end first</div>
+<dl>
+<dt>Lowest address holds</dt><dd>Most significant byte</dd>
+<dt><code>0x0A0B0C0D</code> in memory</dt><dd><code>0A 0B 0C 0D</code></dd>
+<dt><code>JOHN</code> in a hex dump</dt><dd><code>J O H N</code> (reads naturally)</dd>
+<dt>Typical users</dt><dd>IBM z/Architecture, Motorola 68000, OpenRISC, <b>network order</b></dd>
+<dt>Strengths</dt><dd>Comparison, division and string ordering are marginally simpler</dd>
+<dt>Watch out</dt><dd><span class="warn">Needs swapping on little-endian hosts; <code>htonl</code> is a no-op here</span></dd>
+</dl>
+</div>
+<div class="card le">
+<h4>Little-endian (LE)</h4>
+<div class="sub">Little end first</div>
+<dl>
+<dt>Lowest address holds</dt><dd>Least significant byte</dd>
+<dt><code>0x0A0B0C0D</code> in memory</dt><dd><code>0D 0C 0B 0A</code></dd>
+<dt><code>JOHN</code> in a hex dump</dt><dd><code>N H O J</code> (looks reversed)</dd>
+<dt>Typical users</dt><dd>x86 / x86-64, most ARM, base RISC-V, PDP-11, VAX; SMB, CANopen, FAT</dd>
+<dt>Strengths</dt><dd>Add, subtract and multiply (carry propagation) are marginally simpler; same address readable at 8/16/32 bits</dd>
+<dt>Watch out</dt><dd><span class="warn">Hex dumps look backwards; swap needed for network order</span></dd>
+</dl>
+</div>
+<div class="card ne">
+<h4>Middle / mixed (NE)</h4>
+<div class="sub">Neither pure BE nor LE</div>
+<dl>
+<dt>Lowest address holds</dt><dd>Depends: words and bytes follow different orders</dd>
+<dt><code>0x0A0B0C0D</code> in memory</dt><dd><code>0B 0A 0D 0C</code> (PDP-endian)</dd>
+<dt><code>JOHN</code> in a hex dump</dt><dd><code>O J N H</code> (PDP-11)</dd>
+<dt>Typical users</dt><dd>PDP-11 32-bit longs, some ARM doubles, VAX floating point, IA-32 segment descriptors</dd>
+<dt>Strengths</dt><dd>Mostly historical; arose from combining 16-bit words with a different word order</dd>
+<dt>Watch out</dt><dd><span class="warn">Rare and easy to misread; always check the platform manual</span></dd>
+</dl>
+</div>
+</div>
+
+<span class="muted">Bi-endian CPUs (PowerPC, MIPS, SPARC V9, ARM v3+, RISC-V) can switch between BE and LE, so they are not a separate order.</span>
 
 ---
 
